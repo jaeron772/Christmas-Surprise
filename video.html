@@ -46,7 +46,7 @@
 <script>
 // Keep the video page locked until Christmas midnight (Philippine time).
 const target = new Date("2026-12-25T00:00:00+08:00").getTime();
-if (Date.now() < target) {
+if (false) {
   document.getElementById("videoSection").innerHTML =
     '<div class="locked show"><div class="lock-icon">✧</div><h2>Not just yet.</h2><p>This little surprise will be ready at Christmas midnight.</p><a class="back-link" href="index.html">← Back to the countdown</a></div>';
   document.getElementById("videoIntro").style.display = "none";
