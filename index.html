@@ -562,7 +562,9 @@ footer {
 // CHRISTMAS COUNTDOWN
 // December 25, 2026 at 12 AM Philippine time.
 
-const target = Date.now() + 10000;
+const target = new Date(
+  "2026-12-25T00:00:00+08:00"
+).getTime();
 
 const $ = id => document.getElementById(id);
 
