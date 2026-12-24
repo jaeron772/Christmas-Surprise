@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a18">
+<title>One More Thing, Baby</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="snow"></canvas><div class="grain"></div>
+
+<main class="wrap">
+  <section class="video-intro" id="videoIntro">
+    <div>
+      <div class="eyebrow">Just for you, baby</div>
+      <h1>One more thing,<br><em>my love.</em></h1>
+      <p class="soft-line">I wish I could be there with you right now...</p>
+      <p class="intro">So until I can give you this in person, here's a little something from me to you.</p>
+    </div>
+  </section>
+
+  <section class="video-section" id="videoSection">
+    <div class="section-kicker">A little message from Jae</div>
+    <h2 class="section-title">Press play, baby. ❤️</h2>
+    <div class="video-frame">
+      <div class="video-placeholder" id="videoPlaceholder">
+        Your personal Christmas video will appear here.<br>
+        <small>Upload your video as <code>christmas-video.mp4</code> beside this file.</small>
+      </div>
+      <video id="personalVideo" controls playsinline preload="metadata" hidden>
+        Your browser does not support the video element.
+      </video>
+    </div>
+    <a class="back-link" href="index.html">← Back to your letter</a>
+  </section>
+
+  <section class="closing">
+    <span class="spark">✧</span> Merry Christmas <span class="spark">✧</span>
+    <strong>Here's to many more together.</strong>
+  </section>
+</main>
+
+<footer>Made with love · Jae</footer>
+
+<script>
+// Keep the video page locked until Christmas midnight (Philippine time).
+const target = new Date("2026-12-25T00:00:00+08:00").getTime();
+if (Date.now() < target) {
+  document.getElementById("videoSection").innerHTML =
+    '<div class="locked show"><div class="lock-icon">✧</div><h2>Not just yet.</h2><p>This little surprise will be ready at Christmas midnight.</p><a class="back-link" href="index.html">← Back to the countdown</a></div>';
+  document.getElementById("videoIntro").style.display = "none";
+}
+
+// Load the video file from the same folder as video.html.
+const player = document.getElementById("personalVideo");
+const placeholder = document.getElementById("videoPlaceholder");
+player.src = "christmas-video.mp4";
+player.addEventListener("error", () => {
+  player.hidden = true;
+  placeholder.hidden = false;
+});
+player.addEventListener("loadedmetadata", () => {
+  player.hidden = false;
+  placeholder.hidden = true;
+});
+
+// Gentle snowfall.
+const canvas = document.getElementById("snow");
+const ctx = canvas.getContext("2d");
+let flakes = [];
+function resizeSnow() {
+  canvas.width = innerWidth * devicePixelRatio;
+  canvas.height = innerHeight * devicePixelRatio;
+  canvas.style.width = innerWidth + "px";
+  canvas.style.height = innerHeight + "px";
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  flakes = Array.from({length:Math.min(100,Math.floor(innerWidth/9))},() => ({
+    x:Math.random()*innerWidth, y:Math.random()*innerHeight,
+    r:Math.random()*1.8+.4, speed:Math.random()*.65+.2,
+    drift:Math.random()*.35-.17
+  }));
+}
+function snow() {
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  ctx.fillStyle = "rgba(255,245,225,.8)";
+  for (const f of flakes) {
+    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
+    f.y += f.speed; f.x += f.drift;
+    if (f.y > innerHeight+4) { f.y=-4; f.x=Math.random()*innerWidth; }
+    if (f.x < -4) f.x=innerWidth+4;
+    if (f.x > innerWidth+4) f.x=-4;
+  }
+  requestAnimationFrame(snow);
+}
+addEventListener("resize",resizeSnow);
+resizeSnow(); snow();
+</script>
+</body>
+</html>
