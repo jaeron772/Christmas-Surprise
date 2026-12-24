@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,135 +6,802 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101a18">
 <title>A Little Christmas Surprise</title>
-<link rel="stylesheet" href="style.css">
+
+<style>
+:root {
+  --night:#0b1412;
+  --gold:#d8bd83;
+  --cream:#f5ead6;
+  --muted:#c4b9a6;
+}
+
+* {box-sizing:border-box}
+html {scroll-behavior:smooth}
+
+body {
+  margin:0;
+  min-height:100vh;
+  color:var(--cream);
+  background:radial-gradient(ellipse at 50% 0%,#263b32 0%,var(--night) 58%);
+  font-family:Georgia,"Times New Roman",serif;
+  overflow-x:hidden;
+}
+
+#snow {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:5;
+}
+
+.grain {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:4;
+  opacity:.08;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+}
+
+.wrap {
+  width:min(920px,calc(100% - 36px));
+  margin:auto;
+  position:relative;
+  z-index:2;
+}
+
+header {
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:70px 0 55px;
+}
+
+.eyebrow,.section-kicker,.count-label {
+  color:var(--gold);
+  font:10px Arial,sans-serif;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+}
+
+h1 {
+  font-weight:400;
+  font-size:clamp(42px,8vw,82px);
+  line-height:.98;
+  margin:22px 0 18px;
+}
+
+h1 em {
+  color:var(--gold);
+  font-weight:400;
+}
+
+.intro {
+  color:var(--muted);
+  font-size:clamp(15px,2vw,18px);
+  line-height:1.8;
+  max-width:560px;
+  margin:0 auto;
+}
+
+.count-wrap {margin:48px auto 0}
+.count-label {margin-bottom:18px}
+
+.countdown {
+  display:flex;
+  justify-content:center;
+  gap:clamp(10px,3vw,28px);
+}
+
+.unit {min-width:62px}
+
+.number {
+  display:block;
+  font-size:clamp(32px,6vw,54px);
+  font-variant-numeric:tabular-nums;
+}
+
+.unit small {
+  color:var(--muted);
+  font:9px Arial,sans-serif;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+
+.rule {
+  width:1px;
+  height:34px;
+  background:linear-gradient(transparent,var(--gold),transparent);
+  align-self:center;
+  opacity:.6;
+}
+
+.hint {
+  color:#9f9a8d;
+  font:11px Arial,sans-serif;
+  letter-spacing:.08em;
+  margin-top:24px;
+}
+
+.scroll {
+  margin-top:52px;
+  color:var(--gold);
+  font:10px Arial,sans-serif;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+}
+
+.scroll span {
+  display:block;
+  font-size:20px;
+  margin-top:8px;
+  animation:bob 1.8s infinite;
+}
+
+@keyframes bob {
+  50% {transform:translateY(6px)}
+}
+
+main {padding:30px 0 90px}
+
+.locked,.reveal {display:none}
+
+.locked.show {
+  display:block;
+  text-align:center;
+  padding:35px 20px 65px;
+}
+
+.lock-icon {
+  font-size:28px;
+  color:var(--gold);
+  margin-bottom:14px;
+}
+
+.locked h2,.section-title {
+  font-weight:400;
+  font-size:clamp(30px,5vw,46px);
+  margin:0 0 12px;
+}
+
+.locked p {
+  color:var(--muted);
+  line-height:1.8;
+}
+
+.reveal.show {
+  display:block;
+  animation:fadeUp 1.2s ease both;
+}
+
+@keyframes fadeUp {
+  from {opacity:0;transform:translateY(24px)}
+  to {opacity:1;transform:none}
+}
+
+.letter-section {
+  padding:55px 0 55px;
+}
+
+.section-kicker {
+  text-align:center;
+  margin-bottom:18px;
+}
+
+.letter-card {
+  max-width:690px;
+  margin:30px auto 0;
+  padding:clamp(28px,6vw,58px);
+  color:#332a22;
+  background:linear-gradient(135deg,#f7eedf,#e8d9bf);
+  box-shadow:0 28px 80px #0008;
+  position:relative;
+  animation:letterOpen 1.5s ease both;
+}
+
+@keyframes letterOpen {
+  from {
+    opacity:0;
+    transform:translateY(35px) scale(.97);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+}
+
+.letter-card:before {
+  content:"";
+  position:absolute;
+  inset:12px;
+  border:1px solid #b69a6c66;
+  pointer-events:none;
+}
+
+.letter-inner {
+  position:relative;
+  z-index:1;
+}
+
+.letter-date {
+  color:#8d7556;
+  font:10px Arial,sans-serif;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+
+.letter-card h2 {
+  font-weight:400;
+  font-size:clamp(29px,5vw,42px);
+  margin:26px 0;
+}
+
+.letter-body {
+  font-size:17px;
+  line-height:1.95;
+}
+
+.letter-body p {margin:0 0 18px}
+
+.signature {
+  margin-top:25px;
+  color:#765c43;
+  font-style:italic;
+  font-size:23px;
+}
+
+.next-step {
+  text-align:center;
+  padding:38px 10px 55px;
+}
+
+.next-step p {
+  color:var(--gold);
+  font-size:clamp(20px,4vw,29px);
+  font-style:italic;
+  line-height:1.6;
+}
+
+.primary-link {
+  display:inline-block;
+  margin-top:16px;
+  padding:15px 25px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#ddc48f,#b6955f);
+  color:#17221d;
+  text-decoration:none;
+  font:12px Arial,sans-serif;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  box-shadow:0 10px 30px #0005;
+  transition:transform .25s,filter .25s;
+}
+
+.primary-link:hover {
+  transform:translateY(-3px);
+  filter:brightness(1.08);
+}
+
+footer {
+  text-align:center;
+  padding:25px 10px 40px;
+  color:#77796e;
+  font:9px Arial,sans-serif;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+
+/* MUSIC CONTROL */
+
+.music-control {
+  position:fixed;
+  z-index:10;
+  right:18px;
+  bottom:18px;
+  border:1px solid #d8bd8380;
+  border-radius:30px;
+  padding:11px 16px;
+  background:#14231fee;
+  color:var(--gold);
+  font:11px Arial,sans-serif;
+  cursor:pointer;
+  box-shadow:0 5px 20px #0005;
+}
+
+.music-control:hover {
+  background:#294438;
+}
+
+/* AUTOPLAY FALLBACK */
+
+#musicPrompt {
+  position:fixed;
+  inset:0;
+  z-index:20;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:#07100fe8;
+  backdrop-filter:blur(8px);
+  padding:25px;
+  text-align:center;
+}
+
+#musicPrompt.show {
+  display:flex;
+  animation:fadeUp .8s ease both;
+}
+
+.prompt-card {
+  max-width:380px;
+  padding:35px 25px;
+  border:1px solid #d8bd8360;
+  background:#14231f;
+  border-radius:15px;
+}
+
+.prompt-card h2 {
+  font-weight:400;
+  color:var(--gold);
+  font-size:28px;
+}
+
+.prompt-card p {
+  color:var(--muted);
+  line-height:1.8;
+  font-size:14px;
+}
+
+.prompt-button {
+  background:linear-gradient(135deg,#ddc48f,#b6955f);
+  border:0;
+  border-radius:30px;
+  padding:13px 25px;
+  color:#17221d;
+  cursor:pointer;
+  font-size:12px;
+  letter-spacing:.1em;
+}
+
+@media(max-width:480px) {
+  .unit {min-width:50px}
+  .letter-body {font-size:16px}
+  .music-control {right:12px;bottom:12px}
+}
+</style>
 </head>
+
 <body>
-<canvas id="snow"></canvas><div class="grain"></div>
+
+<canvas id="snow"></canvas>
+<div class="grain"></div>
+
+<!-- BACKGROUND MUSIC -->
+<audio id="countdownMusic" src="countdown.mp3" loop preload="auto"></audio>
+<audio id="letterMusic" src="letter.mp3" loop preload="auto"></audio>
+
+<!-- MUSIC CONTROL -->
+<button class="music-control" id="musicButton" onclick="toggleMusic()">
+  ♫ Music
+</button>
+
+<!-- AUTOPLAY FALLBACK -->
+<div id="musicPrompt">
+  <div class="prompt-card">
+    <div class="eyebrow">A little something for you</div>
+    <h2>Before we begin...</h2>
+    <p>
+      I made something special for you.
+      Put on your headphones and enjoy this little surprise.
+    </p>
+    <button class="prompt-button" onclick="startExperience()">
+      Begin our Christmas story ♥
+    </button>
+  </div>
+</div>
 
 <header class="wrap">
   <div>
+
     <div class="eyebrow">A little something for you</div>
+
     <h1>Before the <em>magic</em><br>begins...</h1>
-    <p class="intro">I wanted to make this Christmas a little different.<br>There's something waiting here, just for you.</p>
+
+    <p class="intro">
+      I wanted to make this Christmas a little different.<br>
+      There's something waiting here, just for you.
+    </p>
 
     <div class="count-wrap" id="countWrap">
       <div class="count-label">Until your Christmas surprise</div>
+
       <div class="countdown" aria-live="polite">
-        <div class="unit"><span class="number" id="days">00</span><small>Days</small></div>
+
+        <div class="unit">
+          <span class="number" id="days">00</span>
+          <small>Days</small>
+        </div>
+
         <div class="rule"></div>
-        <div class="unit"><span class="number" id="hours">00</span><small>Hours</small></div>
+
+        <div class="unit">
+          <span class="number" id="hours">00</span>
+          <small>Hours</small>
+        </div>
+
         <div class="rule"></div>
-        <div class="unit"><span class="number" id="minutes">00</span><small>Minutes</small></div>
+
+        <div class="unit">
+          <span class="number" id="minutes">00</span>
+          <small>Minutes</small>
+        </div>
+
         <div class="rule"></div>
-        <div class="unit"><span class="number" id="seconds">00</span><small>Seconds</small></div>
+
+        <div class="unit">
+          <span class="number" id="seconds">00</span>
+          <small>Seconds</small>
+        </div>
+
       </div>
     </div>
-    <div class="hint">December 25, 2026 · 12:00 AM · Philippine Time</div>
-    <div class="scroll">A moment worth waiting for <span>⌄</span></div>
+
+    <div class="hint">
+      December 25, 2026 · 12:00 AM · Philippine Time
+    </div>
+
+    <div class="scroll">
+      A moment worth waiting for
+      <span>⌄</span>
+    </div>
+
   </div>
 </header>
 
 <main class="wrap">
+
   <section class="locked show" id="locked">
     <div class="lock-icon">✧</div>
     <h2>Not just yet.</h2>
-    <p>Some things are worth waiting for.<br>Come back when the countdown reaches zero.</p>
+    <p>
+      Some things are worth waiting for.<br>
+      Come back when the countdown reaches zero.
+    </p>
   </section>
 
   <div class="reveal" id="reveal">
+
     <section class="letter-section">
+
       <div class="section-kicker">A letter, from me to you</div>
+
       <div class="letter-card">
         <div class="letter-inner">
+
           <div class="letter-date">December 25, 2026</div>
+
           <h2>Hey Baby!!!</h2>
+
           <div class="letter-body">
+
             <p>Merry Christmas again, my love!!!</p>
-            <p>Our very first Christmas together! Although we're spending it apart, I hope you know that you're always close to my heart. Even with the distance between us, I still feel incredibly lucky to have you in my life.</p>
-            <p>More than anything, my wish for you this Christmas is that you continue to be happy, that you keep smiling, and that you never lose that wonderful, jolly, and amazing personality that made me fall for you. You genuinely are one of the most wonderful people I've ever met, and I hope you never forget just how special you are to me.</p>
-            <p>I'm so, so proud of you, baby. Of how far you've come, of everything you do, and simply of the person you are. I hope the coming year brings you countless reasons to smile, beautiful memories to look back on, and all the happiness you deserve.</p>
-            <p>Here's to our first Christmas together, and to so many more Christmases in the years to come. Hopefully, the next ones will have a little less distance and a lot more hugs, kisses, and time together.</p>
-            <p>I love you so, so, SO much, my love. Probably more than you'll ever know.</p>
+
+            <p>
+              Our very first Christmas together! Although we're
+              spending it apart, I hope you know that you're
+              always close to my heart. Even with the distance
+              between us, I still feel incredibly lucky to have
+              you in my life.
+            </p>
+
+            <p>
+              More than anything, my wish for you this Christmas
+              is that you continue to be happy, that you keep
+              smiling, and that you never lose that wonderful,
+              jolly, and amazing personality that made me fall
+              for you. You genuinely are one of the most
+              wonderful people I've ever met, and I hope you
+              never forget just how special you are to me.
+            </p>
+
+            <p>
+              I'm so, so proud of you, baby. Of how far you've
+              come, of everything you do, and simply of the
+              person you are. I hope the coming year brings you
+              countless reasons to smile, beautiful memories
+              to look back on, and all the happiness you deserve.
+            </p>
+
+            <p>
+              Here's to our first Christmas together, and to
+              so many more Christmases in the years to come.
+              Hopefully, the next ones will have a little less
+              distance and a lot more hugs, kisses, and time
+              together.
+            </p>
+
+            <p>
+              I love you so, so, SO much, my love. Probably
+              more than you'll ever know.
+            </p>
+
             <p><strong>Merry Christmas, baby. ❤️</strong></p>
+
           </div>
+
           <div class="signature">With all my love,</div>
           <div class="signature">Jae</div>
+
         </div>
       </div>
     </section>
 
     <section class="next-step">
-      <p>And because words will never be enough,<br>there's one more thing for you...</p>
-      <a class="primary-link" href="video.html">There's one more thing for you ♥</a>
+
+      <p>
+        And because words will never be enough,<br>
+        there's one more thing for you...
+      </p>
+
+      <a class="primary-link" href="video.html">
+        There's one more thing for you ♥
+      </a>
+
     </section>
+
   </div>
 </main>
 
 <footer>
   Made with love · Christmas 2026
-  <div><button class="preview-btn" onclick="previewChristmas()">Preview</button></div>
 </footer>
 
 <script>
-const target = new Date("2026-12-25T00:00:00+08:00").getTime();
+
+// CHRISTMAS COUNTDOWN
+// December 25, 2026 at 12 AM Philippine time.
+
+const target = new Date(
+  "2026-12-25T00:00:00+08:00"
+).getTime();
+
 const $ = id => document.getElementById(id);
 
-function revealChristmas() {
+let isRevealed = false;
+let musicEnabled = false;
+
+const countdownAudio = $("countdownMusic");
+const letterAudio = $("letterMusic");
+
+
+// MUSIC CONTROL
+
+function updateMusicButton() {
+  $("musicButton").textContent = musicEnabled
+    ? "♫ Music on"
+    : "♫ Music off";
+}
+
+function stopAllMusic() {
+  countdownAudio.pause();
+  letterAudio.pause();
+}
+
+async function playCurrentMusic() {
+
+  if (!musicEnabled) return;
+
+  const activeAudio = isRevealed
+    ? letterAudio
+    : countdownAudio;
+
+  const inactiveAudio = isRevealed
+    ? countdownAudio
+    : letterAudio;
+
+  inactiveAudio.pause();
+
+  try {
+    await activeAudio.play();
+    $("musicPrompt").classList.remove("show");
+    musicEnabled = true;
+  } catch (error) {
+    musicEnabled = false;
+    $("musicPrompt").classList.add("show");
+  }
+
+  updateMusicButton();
+}
+
+function toggleMusic() {
+
+  if (musicEnabled) {
+    musicEnabled = false;
+    stopAllMusic();
+  } else {
+    musicEnabled = true;
+    playCurrentMusic();
+  }
+
+  updateMusicButton();
+}
+
+
+// START AFTER USER INTERACTION
+
+function startExperience() {
+
+  $("musicPrompt").classList.remove("show");
+
+  musicEnabled = true;
+
+  playCurrentMusic();
+  updateMusicButton();
+}
+
+
+// MIDNIGHT REVEAL
+
+function switchToLetterMusic() {
+
+  if (isRevealed) return;
+
+  isRevealed = true;
+
   $("countWrap").style.display = "none";
   $("locked").classList.remove("show");
   $("reveal").classList.add("show");
+
+  stopAllMusic();
+
+  if (musicEnabled) {
+    playCurrentMusic();
+  }
 }
 
+
+// UPDATE COUNTDOWN
+
 function updateCountdown() {
+
   const remaining = target - Date.now();
+
   if (remaining <= 0) {
-    ["days","hours","minutes","seconds"].forEach(id => $(id).textContent = "00");
-    revealChristmas();
+
+    ["days","hours","minutes","seconds"].forEach(id => {
+      $(id).textContent = "00";
+    });
+
+    switchToLetterMusic();
     return;
   }
-  $("days").textContent = String(Math.floor(remaining / 86400000)).padStart(2,"0");
-  $("hours").textContent = String(Math.floor((remaining % 86400000) / 3600000)).padStart(2,"0");
-  $("minutes").textContent = String(Math.floor((remaining % 3600000) / 60000)).padStart(2,"0");
-  $("seconds").textContent = String(Math.floor((remaining % 60000) / 1000)).padStart(2,"0");
+
+  $("days").textContent = String(
+    Math.floor(remaining / 86400000)
+  ).padStart(2,"0");
+
+  $("hours").textContent = String(
+    Math.floor((remaining % 86400000) / 3600000)
+  ).padStart(2,"0");
+
+  $("minutes").textContent = String(
+    Math.floor((remaining % 3600000) / 60000)
+  ).padStart(2,"0");
+
+  $("seconds").textContent = String(
+    Math.floor((remaining % 60000) / 1000)
+  ).padStart(2,"0");
 }
+
 updateCountdown();
 setInterval(updateCountdown,1000);
 
-function previewChristmas() {
-  revealChristmas();
-  $("reveal").scrollIntoView({behavior:"smooth"});
+
+// SECRET PREVIEW FOR JAE
+// Open the URL with ?preview=jae
+
+const params = new URLSearchParams(window.location.search);
+
+if (params.get("preview") === "jae") {
+  switchToLetterMusic();
 }
+
+
+// AUTOMATIC MUSIC ATTEMPT
+
+window.addEventListener("load", async () => {
+
+  musicEnabled = true;
+
+  await playCurrentMusic();
+
+});
+
+
+// FALLBACK FOR BROWSERS BLOCKING AUTOPLAY
+
+document.addEventListener("pointerdown", function firstInteraction() {
+
+  if (!musicEnabled) {
+    musicEnabled = true;
+    playCurrentMusic();
+  }
+
+  document.removeEventListener(
+    "pointerdown",
+    firstInteraction
+  );
+
+}, {once:true});
+
+
+// SNOWFALL ANIMATION
 
 const canvas = $("snow");
 const ctx = canvas.getContext("2d");
+
 let flakes = [];
 
 function resizeSnow() {
+
   canvas.width = innerWidth * devicePixelRatio;
   canvas.height = innerHeight * devicePixelRatio;
+
   canvas.style.width = innerWidth + "px";
   canvas.style.height = innerHeight + "px";
-  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-  flakes = Array.from({length:Math.min(100,Math.floor(innerWidth/9))},() => ({
-    x:Math.random()*innerWidth, y:Math.random()*innerHeight,
-    r:Math.random()*1.8+.4, speed:Math.random()*.65+.2,
+
+  ctx.setTransform(
+    devicePixelRatio,0,0,
+    devicePixelRatio,0,0
+  );
+
+  flakes = Array.from({
+    length:Math.min(100,Math.floor(innerWidth/9))
+  },() => ({
+    x:Math.random()*innerWidth,
+    y:Math.random()*innerHeight,
+    r:Math.random()*1.8+.4,
+    speed:Math.random()*.65+.2,
     drift:Math.random()*.35-.17
   }));
 }
+
 function snow() {
+
   ctx.clearRect(0,0,innerWidth,innerHeight);
+
   ctx.fillStyle = "rgba(255,245,225,.8)";
+
   for (const f of flakes) {
-    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
-    f.y += f.speed; f.x += f.drift;
-    if (f.y > innerHeight+4) { f.y=-4; f.x=Math.random()*innerWidth; }
-    if (f.x < -4) f.x=innerWidth+4;
-    if (f.x > innerWidth+4) f.x=-4;
+
+    ctx.beginPath();
+    ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+    ctx.fill();
+
+    f.y += f.speed;
+    f.x += f.drift;
+
+    if (f.y > innerHeight+4) {
+      f.y = -4;
+      f.x = Math.random()*innerWidth;
+    }
+
+    if (f.x < -4) f.x = innerWidth+4;
+    if (f.x > innerWidth+4) f.x = -4;
   }
+
   requestAnimationFrame(snow);
 }
+
 addEventListener("resize",resizeSnow);
-resizeSnow(); snow();
+
+resizeSnow();
+snow();
+
+updateMusicButton();
+
 </script>
+
 </body>
 </html>
