@@ -1,209 +1,660 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#101a18" />
-  <title>A Little Christmas Surprise</title>
-  <style>
-    :root {
-      --night: #0b1412;
-      --pine: #14231f;
-      --pine2: #1c3029;
-      --gold: #d8bd83;
-      --cream: #f5ead6;
-      --muted: #c4b9a6;
-      --rose: #b77d78;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0; min-height: 100vh; color: var(--cream);
-      background: radial-gradient(ellipse at 50% 0%, #263b32 0%, var(--night) 58%);
-      font-family: Georgia, "Times New Roman", serif;
-      overflow-x: hidden;
-    }
-    #snow { position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .6; }
-    .grain { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: .08;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"); }
-    .wrap { width: min(920px, calc(100% - 36px)); margin: auto; position: relative; z-index: 2; }
-    header { min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 70px 0 55px; }
-    .eyebrow { letter-spacing: .32em; text-transform: uppercase; font: 10px/1.6 Arial, sans-serif; color: var(--gold); }
-    h1 { font-weight: 400; font-size: clamp(42px, 8vw, 82px); line-height: .98; margin: 22px 0 18px; }
-    h1 em { color: var(--gold); font-weight: 400; }
-    .intro { color: var(--muted); font-size: clamp(15px, 2vw, 18px); line-height: 1.8; max-width: 540px; margin: 0 auto; }
-    .count-wrap { margin: 48px auto 0; }
-    .count-label { font: 10px Arial, sans-serif; letter-spacing: .28em; color: var(--gold); text-transform: uppercase; margin-bottom: 18px; }
-    .countdown { display: flex; justify-content: center; gap: clamp(10px, 3vw, 28px); }
-    .unit { min-width: 62px; }
-    .number { display: block; font-size: clamp(32px, 6vw, 54px); font-variant-numeric: tabular-nums; }
-    .unit small { color: var(--muted); font: 9px Arial, sans-serif; letter-spacing: .18em; text-transform: uppercase; }
-    .rule { width: 1px; height: 34px; background: linear-gradient(transparent, var(--gold), transparent); align-self: center; opacity: .6; }
-    .hint { color: #9f9a8d; font: 11px Arial, sans-serif; letter-spacing: .08em; margin-top: 24px; }
-    .scroll { margin-top: 52px; color: var(--gold); font: 10px Arial,sans-serif; letter-spacing: .25em; text-transform: uppercase; opacity: .8; }
-    .scroll span { display: block; font-size: 20px; margin-top: 8px; animation: bob 1.8s infinite; }
-    @keyframes bob { 50% { transform: translateY(6px); } }
-    main { padding: 30px 0 100px; }
-    .locked, .reveal { display: none; }
-    .locked.show { display: block; text-align: center; padding: 35px 20px 65px; }
-    .lock-icon { font-size: 28px; color: var(--gold); margin-bottom: 14px; }
-    .locked h2, .section-title { font-weight: 400; font-size: clamp(30px, 5vw, 46px); margin: 0 0 12px; }
-    .locked p { color: var(--muted); line-height: 1.8; }
-    .reveal.show { display: block; animation: fadeUp 1.2s ease both; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-    .letter-section { padding: 55px 0 75px; }
-    .section-kicker { text-align: center; color: var(--gold); font: 10px Arial,sans-serif; letter-spacing: .28em; text-transform: uppercase; margin-bottom: 18px; }
-    .letter-card { max-width: 690px; margin: 30px auto 0; padding: clamp(28px, 6vw, 58px); color: #332a22;
-      background: linear-gradient(135deg, #f7eedf, #e8d9bf); box-shadow: 0 28px 80px #0008; position: relative; }
-    .letter-card:before { content: ""; position: absolute; inset: 12px; border: 1px solid #b69a6c66; pointer-events: none; }
-    .letter-inner { position: relative; z-index: 1; }
-    .letter-date { color: #8d7556; font: 10px Arial,sans-serif; letter-spacing: .2em; text-transform: uppercase; }
-    .letter-card h2 { font-weight: 400; font-size: clamp(29px, 5vw, 42px); margin: 26px 0; }
-    .letter-body { white-space: pre-wrap; font-size: 17px; line-height: 1.95; }
-    .signature { margin-top: 32px; color: #765c43; font-style: italic; font-size: 23px; }
-    .video-section { padding: 30px 0 80px; text-align: center; }
-    .video-frame { max-width: 760px; margin: 28px auto 0; padding: 10px; background: linear-gradient(135deg, #d5bd8b, #65543a); box-shadow: 0 25px 80px #0009; }
-    video { display: block; width: 100%; max-height: 72vh; background: #080d0c; }
-    .video-placeholder { padding: 55px 20px; background: #101a18; color: var(--muted); line-height: 1.8; }
-    .closing { text-align: center; padding: 35px 0 20px; color: var(--muted); line-height: 1.8; }
-    .closing strong { display: block; color: var(--gold); font-weight: 400; font-size: 25px; margin-top: 12px; }
-    footer { text-align: center; padding: 25px 10px 40px; color: #77796e; font: 9px Arial,sans-serif; letter-spacing: .18em; text-transform: uppercase; }
-    .spark { color: var(--gold); font-size: 18px; margin: 0 8px; }
-    @media (max-width: 480px) { .unit { min-width: 50px; } .letter-body { font-size: 16px; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101a18">
+<title>A Little Christmas Surprise</title>
+
+<style>
+:root {
+  --night:#0b1412;
+  --gold:#d8bd83;
+  --cream:#f5ead6;
+  --muted:#c4b9a6;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  min-height:100vh;
+  color:var(--cream);
+  background:radial-gradient(ellipse at 50% 0%,#263b32 0%,var(--night) 58%);
+  font-family:Georgia,"Times New Roman",serif;
+  overflow-x:hidden;
+}
+
+#snow {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:5;
+}
+
+.grain {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:4;
+  opacity:.08;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+}
+
+.wrap {
+  width:min(920px,calc(100% - 36px));
+  margin:auto;
+  position:relative;
+  z-index:2;
+}
+
+header {
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:70px 0 55px;
+}
+
+.eyebrow {
+  letter-spacing:.32em;
+  text-transform:uppercase;
+  font:10px Arial,sans-serif;
+  color:var(--gold);
+}
+
+h1 {
+  font-weight:400;
+  font-size:clamp(42px,8vw,82px);
+  line-height:.98;
+  margin:22px 0 18px;
+}
+
+h1 em {
+  color:var(--gold);
+  font-weight:400;
+}
+
+.intro {
+  color:var(--muted);
+  font-size:clamp(15px,2vw,18px);
+  line-height:1.8;
+  max-width:540px;
+  margin:0 auto;
+}
+
+.count-wrap {margin:48px auto 0}
+
+.count-label {
+  font:10px Arial,sans-serif;
+  letter-spacing:.28em;
+  color:var(--gold);
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+
+.countdown {
+  display:flex;
+  justify-content:center;
+  gap:clamp(10px,3vw,28px);
+}
+
+.unit {min-width:62px}
+
+.number {
+  display:block;
+  font-size:clamp(32px,6vw,54px);
+  font-variant-numeric:tabular-nums;
+}
+
+.unit small {
+  color:var(--muted);
+  font:9px Arial,sans-serif;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+
+.rule {
+  width:1px;
+  height:34px;
+  background:linear-gradient(transparent,var(--gold),transparent);
+  align-self:center;
+  opacity:.6;
+}
+
+.hint {
+  color:#9f9a8d;
+  font:11px Arial,sans-serif;
+  letter-spacing:.08em;
+  margin-top:24px;
+}
+
+.scroll {
+  margin-top:52px;
+  color:var(--gold);
+  font:10px Arial,sans-serif;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+}
+
+.scroll span {
+  display:block;
+  font-size:20px;
+  margin-top:8px;
+  animation:bob 1.8s infinite;
+}
+
+@keyframes bob {
+  50% {transform:translateY(6px)}
+}
+
+main {padding:30px 0 100px}
+
+.locked,.reveal {display:none}
+
+.locked.show {
+  display:block;
+  text-align:center;
+  padding:35px 20px 65px;
+}
+
+.lock-icon {
+  font-size:28px;
+  color:var(--gold);
+  margin-bottom:14px;
+}
+
+.locked h2,.section-title {
+  font-weight:400;
+  font-size:clamp(30px,5vw,46px);
+  margin:0 0 12px;
+}
+
+.locked p {
+  color:var(--muted);
+  line-height:1.8;
+}
+
+.reveal.show {
+  display:block;
+  animation:fadeUp 1.2s ease both;
+}
+
+@keyframes fadeUp {
+  from {opacity:0;transform:translateY(24px)}
+  to {opacity:1;transform:none}
+}
+
+.letter-section {
+  padding:55px 0 75px;
+}
+
+.section-kicker {
+  text-align:center;
+  color:var(--gold);
+  font:10px Arial,sans-serif;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+
+.letter-card {
+  max-width:690px;
+  margin:30px auto 0;
+  padding:clamp(28px,6vw,58px);
+  color:#332a22;
+  background:linear-gradient(135deg,#f7eedf,#e8d9bf);
+  box-shadow:0 28px 80px #0008;
+  position:relative;
+  animation:letterOpen 1.5s ease both;
+}
+
+@keyframes letterOpen {
+  from {opacity:0;transform:translateY(35px) scale(.97)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+
+.letter-card:before {
+  content:"";
+  position:absolute;
+  inset:12px;
+  border:1px solid #b69a6c66;
+  pointer-events:none;
+}
+
+.letter-inner {
+  position:relative;
+  z-index:1;
+}
+
+.letter-date {
+  color:#8d7556;
+  font:10px Arial,sans-serif;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+
+.letter-card h2 {
+  font-weight:400;
+  font-size:clamp(29px,5vw,42px);
+  margin:26px 0;
+}
+
+.letter-body {
+  font-size:17px;
+  line-height:1.95;
+}
+
+.letter-body p {
+  margin:0 0 18px;
+}
+
+.signature {
+  margin-top:32px;
+  color:#765c43;
+  font-style:italic;
+  font-size:23px;
+}
+
+.video-transition {
+  text-align:center;
+  padding:35px 10px 45px;
+  animation:fadeUp 1.5s ease both;
+}
+
+.video-transition p {
+  font-style:italic;
+  font-size:clamp(20px,4vw,30px);
+  color:var(--gold);
+  line-height:1.6;
+}
+
+.video-section {
+  padding:20px 0 80px;
+  text-align:center;
+}
+
+.video-frame {
+  max-width:760px;
+  margin:28px auto 0;
+  padding:10px;
+  background:linear-gradient(135deg,#d5bd8b,#65543a);
+  box-shadow:0 25px 80px #0009;
+}
+
+video {
+  display:block;
+  width:100%;
+  max-height:72vh;
+  background:#080d0c;
+}
+
+.video-placeholder {
+  padding:55px 20px;
+  background:#101a18;
+  color:var(--muted);
+  line-height:1.8;
+}
+
+.closing {
+  text-align:center;
+  padding:35px 0 20px;
+  color:var(--muted);
+  line-height:1.8;
+}
+
+.closing strong {
+  display:block;
+  color:var(--gold);
+  font-weight:400;
+  font-size:25px;
+  margin-top:12px;
+}
+
+footer {
+  text-align:center;
+  padding:25px 10px 40px;
+  color:#77796e;
+  font:9px Arial,sans-serif;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+
+.spark {
+  color:var(--gold);
+  font-size:18px;
+  margin:0 8px;
+}
+
+@media(max-width:480px) {
+  .unit {min-width:50px}
+  .letter-body {font-size:16px}
+}
+</style>
 </head>
+
 <body>
-  <canvas id="snow"></canvas><div class="grain"></div>
-  <header class="wrap">
-    <div>
-      <div class="eyebrow">A little something for you</div>
-      <h1>Before the <em>magic</em><br>begins...</h1>
-      <p class="intro">I wanted to make this Christmas a little different.<br>There's something waiting here, just for you.</p>
-      <div class="count-wrap" id="countWrap">
-        <div class="count-label">Until your Christmas surprise</div>
-        <div class="countdown" aria-live="polite">
-          <div class="unit"><span class="number" id="days">00</span><small>Days</small></div><div class="rule"></div>
-          <div class="unit"><span class="number" id="hours">00</span><small>Hours</small></div><div class="rule"></div>
-          <div class="unit"><span class="number" id="minutes">00</span><small>Minutes</small></div><div class="rule"></div>
-          <div class="unit"><span class="number" id="seconds">00</span><small>Seconds</small></div>
+
+<canvas id="snow"></canvas>
+<div class="grain"></div>
+
+<header class="wrap">
+  <div>
+    <div class="eyebrow">A little something for you</div>
+
+    <h1>Before the <em>magic</em><br>begins...</h1>
+
+    <p class="intro">
+      I wanted to make this Christmas a little different.<br>
+      There's something waiting here, just for you.
+    </p>
+
+    <div class="count-wrap" id="countWrap">
+      <div class="count-label">Until your Christmas surprise</div>
+
+      <div class="countdown" aria-live="polite">
+        <div class="unit">
+          <span class="number" id="days">00</span>
+          <small>Days</small>
+        </div>
+
+        <div class="rule"></div>
+
+        <div class="unit">
+          <span class="number" id="hours">00</span>
+          <small>Hours</small>
+        </div>
+
+        <div class="rule"></div>
+
+        <div class="unit">
+          <span class="number" id="minutes">00</span>
+          <small>Minutes</small>
+        </div>
+
+        <div class="rule"></div>
+
+        <div class="unit">
+          <span class="number" id="seconds">00</span>
+          <small>Seconds</small>
         </div>
       </div>
-      <div class="hint" id="dateHint">December 25, 2026 · 12:00 AM · Philippine Time</div>
-      <div class="scroll">A moment worth waiting for <span>⌄</span></div>
     </div>
-  </header>
 
-  <main class="wrap">
-    <section class="locked show" id="locked">
-      <div class="lock-icon">✧</div>
-      <h2>Not just yet.</h2>
-      <p>Some things are worth waiting for.<br>Come back when the countdown reaches zero.</p>
+    <div class="hint">
+      December 25, 2026 · 12:00 AM · Philippine Time
+    </div>
+
+    <div class="scroll">
+      A moment worth waiting for
+      <span>⌄</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="locked show" id="locked">
+    <div class="lock-icon">✧</div>
+    <h2>Not just yet.</h2>
+    <p>
+      Some things are worth waiting for.<br>
+      Come back when the countdown reaches zero.
+    </p>
+  </section>
+
+  <div class="reveal" id="reveal">
+
+    <section class="letter-section">
+      <div class="section-kicker">A letter, from me to you</div>
+
+      <div class="letter-card">
+        <div class="letter-inner">
+
+          <div class="letter-date">December 25, 2026</div>
+
+          <h2>Hey Baby!!!</h2>
+
+          <div class="letter-body">
+
+            <p>Merry Christmas again, my love!!!</p>
+
+            <p>
+              Our very first Christmas together! Although we're
+              spending it apart, I hope you know that you're
+              always close to my heart. Even with the distance
+              between us, I still feel incredibly lucky to have
+              you in my life.
+            </p>
+
+            <p>
+              More than anything, my wish for you this Christmas
+              is that you continue to be happy, that you keep
+              smiling, and that you never lose that wonderful,
+              jolly, and amazing personality that made me fall
+              for you. You genuinely are one of the most
+              wonderful people I've ever met, and I hope you
+              never forget just how special you are to me.
+            </p>
+
+            <p>
+              I'm so, so proud of you, baby. Of how far you've
+              come, of everything you do, and simply of the
+              person you are. I hope the coming year brings you
+              countless reasons to smile, beautiful memories
+              to look back on, and all the happiness you deserve.
+            </p>
+
+            <p>
+              Here's to our first Christmas together, and to
+              so many more Christmases in the years to come.
+              Hopefully, the next ones will have a little less
+              distance and a lot more hugs, kisses, and time
+              together.
+            </p>
+
+            <p>
+              I love you so, so, SO much, my love. Probably
+              more than you'll ever know.
+            </p>
+
+            <p><strong>Merry Christmas, baby. ❤️</strong></p>
+
+          </div>
+
+          <div class="signature">With all my love,</div>
+          <div class="signature">Jae</div>
+
+        </div>
+      </div>
     </section>
 
-    <div class="reveal" id="reveal">
-      <section class="letter-section">
-        <div class="section-kicker">A letter, from me to you</div>
-        <div class="letter-card">
-          <div class="letter-inner">
-            <div class="letter-date">December 25, 2026</div>
-            <h2>Dear [Name],</h2>
-            <div class="letter-body" id="letterBody">Merry Christmas.
+    <section class="video-transition">
+      <p>
+        And because words will never be enough,<br>
+        here's something else for you...
+      </p>
+    </section>
 
-I wanted to take a moment to tell you how much you mean to me. I hope this season brings you the same warmth, comfort, and happiness that you bring into my life.
+    <section class="video-section">
+      <div class="section-kicker">One more thing</div>
+      <h2 class="section-title">A little video for you.</h2>
 
-Thank you for being you, for the little moments, and for all the memories we've made. No matter how busy life gets, I hope you never forget how appreciated and special you are.
+      <p class="intro">
+        I wanted you to have more than just words.
+      </p>
 
-I wish you a Christmas filled with peace, laughter, and all the things that make your heart happy.
+      <div class="video-frame">
 
-With love,</div>
-            <div class="signature">[Your name]</div>
-          </div>
+        <div class="video-placeholder" id="videoPlaceholder">
+          Your personal Christmas video will appear here.<br>
+          <small>
+            Add your video as <code>christmas-video.mp4</code>
+            beside index.html.
+          </small>
         </div>
-      </section>
 
-      <section class="video-section">
-        <div class="section-kicker">One more thing</div>
-        <h2 class="section-title">A little video for you.</h2>
-        <p class="intro">I wanted you to have more than just words.</p>
-        <div class="video-frame" id="videoFrame">
-          <div class="video-placeholder" id="videoPlaceholder">Your personal Christmas video will appear here.<br><small>Replace <code>christmas-video.mp4</code> in the project folder with your video.</small></div>
-          <video id="personalVideo" controls playsinline preload="metadata" hidden>
-            Your browser does not support the video element.
-          </video>
-        </div>
-      </section>
-      <section class="closing">
-        <span class="spark">✧</span> Merry Christmas <span class="spark">✧</span>
-        <strong>Here's to more beautiful moments.</strong>
-      </section>
-    </div>
-  </main>
-  <footer>Made with love · Christmas 2026</footer>
+        <video id="personalVideo"
+          controls
+          playsinline
+          preload="metadata"
+          hidden>
+          Your browser does not support video.
+        </video>
 
-  <script>
-    // Target is midnight at the start of December 25, 2026 in the Philippines (UTC+8).
-    const target = new Date("2026-12-25T00:00:00+08:00").getTime();
-    const $ = id => document.getElementById(id);
-    function updateCountdown() {
-      const remaining = target - Date.now();
-      if (remaining <= 0) {
-        ["days","hours","minutes","seconds"].forEach(id => $(id).textContent = "00");
-        $("countWrap").style.display = "none";
-        $("locked").classList.remove("show");
-        $("reveal").classList.add("show");
-        return;
-      }
-      const days = Math.floor(remaining / 86400000);
-      const hours = Math.floor((remaining % 86400000) / 3600000);
-      const minutes = Math.floor((remaining % 3600000) / 60000);
-      const seconds = Math.floor((remaining % 60000) / 1000);
-      $("days").textContent = String(days).padStart(2,"0");
-      $("hours").textContent = String(hours).padStart(2,"0");
-      $("minutes").textContent = String(minutes).padStart(2,"0");
-      $("seconds").textContent = String(seconds).padStart(2,"0");
-    }
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
+      </div>
+    </section>
 
-    // Optional local video: add a file named christmas-video.mp4 beside index.html.
-    const video = $("personalVideo");
-    video.src = "christmas-video.mp4";
-    video.addEventListener("error", () => {
-      video.hidden = true;
-      $("videoPlaceholder").hidden = false;
-    });
-    video.addEventListener("loadedmetadata", () => {
-      video.hidden = false;
-      $("videoPlaceholder").hidden = true;
+    <section class="closing">
+      <span class="spark">✧</span>
+      Merry Christmas
+      <span class="spark">✧</span>
+
+      <strong>Here's to more beautiful moments.</strong>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  Made with love · Christmas 2026
+</footer>
+
+<script>
+
+// CHRISTMAS COUNTDOWN
+// December 25, 2026, 12:00 AM Philippines (UTC+8)
+
+const target = new Date(
+  "2026-12-25T00:00:00+08:00"
+).getTime();
+
+const $ = id => document.getElementById(id);
+
+function updateCountdown() {
+
+  const remaining = target - Date.now();
+
+  if (remaining <= 0) {
+
+    ["days","hours","minutes","seconds"].forEach(id => {
+      $(id).textContent = "00";
     });
 
-    // Gentle snowfall.
-    const canvas = $("snow"), ctx = canvas.getContext("2d");
-    let flakes = [];
-    function resize() {
-      canvas.width = innerWidth * devicePixelRatio;
-      canvas.height = innerHeight * devicePixelRatio;
-      canvas.style.width = innerWidth + "px";
-      canvas.style.height = innerHeight + "px";
-      ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
-      flakes = Array.from({length: Math.min(100, Math.floor(innerWidth/9))}, () => ({
-        x: Math.random()*innerWidth, y: Math.random()*innerHeight,
-        r: Math.random()*1.8+.4, speed: Math.random()*.65+.2, drift: Math.random()*.35-.17
-      }));
+    $("countWrap").style.display = "none";
+    $("locked").classList.remove("show");
+    $("reveal").classList.add("show");
+
+    return;
+  }
+
+  const days = Math.floor(remaining / 86400000);
+
+  const hours = Math.floor(
+    (remaining % 86400000) / 3600000
+  );
+
+  const minutes = Math.floor(
+    (remaining % 3600000) / 60000
+  );
+
+  const seconds = Math.floor(
+    (remaining % 60000) / 1000
+  );
+
+  $("days").textContent = String(days).padStart(2,"0");
+  $("hours").textContent = String(hours).padStart(2,"0");
+  $("minutes").textContent = String(minutes).padStart(2,"0");
+  $("seconds").textContent = String(seconds).padStart(2,"0");
+}
+
+updateCountdown();
+setInterval(updateCountdown,1000);
+
+
+// PERSONAL VIDEO
+// Keep christmas-video.mp4 beside index.html.
+
+const video = $("personalVideo");
+
+video.src = "christmas-video.mp4";
+
+video.addEventListener("error", () => {
+  video.hidden = true;
+  $("videoPlaceholder").hidden = false;
+});
+
+video.addEventListener("loadedmetadata", () => {
+  video.hidden = false;
+  $("videoPlaceholder").hidden = true;
+});
+
+
+// GENTLE SNOWFALL
+
+const canvas = $("snow");
+const ctx = canvas.getContext("2d");
+
+let flakes = [];
+
+function resize() {
+
+  canvas.width = innerWidth * devicePixelRatio;
+  canvas.height = innerHeight * devicePixelRatio;
+
+  canvas.style.width = innerWidth + "px";
+  canvas.style.height = innerHeight + "px";
+
+  ctx.setTransform(
+    devicePixelRatio,0,0,
+    devicePixelRatio,0,0
+  );
+
+  flakes = Array.from({
+    length: Math.min(100,Math.floor(innerWidth/9))
+  }, () => ({
+    x:Math.random()*innerWidth,
+    y:Math.random()*innerHeight,
+    r:Math.random()*1.8+.4,
+    speed:Math.random()*.65+.2,
+    drift:Math.random()*.35-.17
+  }));
+}
+
+function snow() {
+
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+
+  ctx.fillStyle = "rgba(255,245,225,.8)";
+
+  for (const f of flakes) {
+
+    ctx.beginPath();
+    ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+    ctx.fill();
+
+    f.y += f.speed;
+    f.x += f.drift;
+
+    if (f.y > innerHeight+4) {
+      f.y = -4;
+      f.x = Math.random()*innerWidth;
     }
-    function snow() {
-      ctx.clearRect(0,0,innerWidth,innerHeight);
-      ctx.fillStyle = "rgba(255,245,225,.8)";
-      for (const f of flakes) {
-        ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
-        f.y += f.speed; f.x += f.drift;
-        if (f.y > innerHeight+4) { f.y = -4; f.x = Math.random()*innerWidth; }
-        if (f.x < -4) f.x = innerWidth+4;
-        if (f.x > innerWidth+4) f.x = -4;
-      }
-      requestAnimationFrame(snow);
-    }
-    addEventListener("resize", resize); resize(); snow();
-  </script>
+
+    if (f.x < -4) f.x = innerWidth+4;
+    if (f.x > innerWidth+4) f.x = -4;
+  }
+
+  requestAnimationFrame(snow);
+}
+
+addEventListener("resize",resize);
+
+resize();
+snow();
+
+</script>
+
 </body>
 </html>
