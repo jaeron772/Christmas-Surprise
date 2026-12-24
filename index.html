@@ -327,6 +327,25 @@ footer {
   margin:0 8px;
 }
 
+/* PREVIEW BUTTON */
+.preview-btn {
+  margin-top:15px;
+  background:transparent;
+  border:1px solid #77796e;
+  color:#77796e;
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:10px;
+  cursor:pointer;
+  letter-spacing:.1em;
+  transition:.3s;
+}
+
+.preview-btn:hover {
+  color:var(--gold);
+  border-color:var(--gold);
+}
+
 @media(max-width:480px) {
   .unit {min-width:50px}
   .letter-body {font-size:16px}
@@ -358,23 +377,17 @@ footer {
           <span class="number" id="days">00</span>
           <small>Days</small>
         </div>
-
         <div class="rule"></div>
-
         <div class="unit">
           <span class="number" id="hours">00</span>
           <small>Hours</small>
         </div>
-
         <div class="rule"></div>
-
         <div class="unit">
           <span class="number" id="minutes">00</span>
           <small>Minutes</small>
         </div>
-
         <div class="rule"></div>
-
         <div class="unit">
           <span class="number" id="seconds">00</span>
           <small>Seconds</small>
@@ -519,6 +532,12 @@ footer {
 
 <footer>
   Made with love · Christmas 2026
+
+  <div>
+    <button class="preview-btn" onclick="previewChristmas()">
+      Preview
+    </button>
+  </div>
 </footer>
 
 <script>
@@ -532,6 +551,12 @@ const target = new Date(
 
 const $ = id => document.getElementById(id);
 
+function revealChristmas() {
+  $("countWrap").style.display = "none";
+  $("locked").classList.remove("show");
+  $("reveal").classList.add("show");
+}
+
 function updateCountdown() {
 
   const remaining = target - Date.now();
@@ -542,26 +567,14 @@ function updateCountdown() {
       $(id).textContent = "00";
     });
 
-    $("countWrap").style.display = "none";
-    $("locked").classList.remove("show");
-    $("reveal").classList.add("show");
-
+    revealChristmas();
     return;
   }
 
   const days = Math.floor(remaining / 86400000);
-
-  const hours = Math.floor(
-    (remaining % 86400000) / 3600000
-  );
-
-  const minutes = Math.floor(
-    (remaining % 3600000) / 60000
-  );
-
-  const seconds = Math.floor(
-    (remaining % 60000) / 1000
-  );
+  const hours = Math.floor((remaining % 86400000) / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
 
   $("days").textContent = String(days).padStart(2,"0");
   $("hours").textContent = String(hours).padStart(2,"0");
@@ -571,6 +584,18 @@ function updateCountdown() {
 
 updateCountdown();
 setInterval(updateCountdown,1000);
+
+
+// PREVIEW BUTTON
+// This bypasses the countdown for testing only.
+
+function previewChristmas() {
+  revealChristmas();
+
+  $("reveal").scrollIntoView({
+    behavior:"smooth"
+  });
+}
 
 
 // PERSONAL VIDEO
@@ -612,7 +637,7 @@ function resize() {
   );
 
   flakes = Array.from({
-    length: Math.min(100,Math.floor(innerWidth/9))
+    length:Math.min(100,Math.floor(innerWidth/9))
   }, () => ({
     x:Math.random()*innerWidth,
     y:Math.random()*innerHeight,
